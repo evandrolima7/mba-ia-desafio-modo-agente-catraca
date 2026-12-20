@@ -4,13 +4,13 @@ MVP de venda de ingressos para eventos pequenos. Organizadores publicam e operam
 
 ## Como rodar
 
-Use Docker com Compose v2, Git e Node.js 24 LTS. No Windows, use WSL. A partir da raiz do clone:
+Use Docker com Compose v2, Git e Node.js 24 LTS. No Windows, use WSL. Execute o comando de subida na raiz do clone.
 
 ```sh
 docker compose up --build -d --wait
 ```
 
-A aplicação aplica as migrações e carrega a seed na subida. Para executar os gates e encerrar o ambiente:
+A aplicação aplica as migrações e carrega a seed na subida. Os comandos abaixo executam os gates e encerram o ambiente.
 
 ```sh
 node scripts/gates.mjs
@@ -44,7 +44,7 @@ curl -H 'X-Api-Key: catraca-partner-local' http://localhost:3000/api/partner/eve
 | Método e rota | Resultado |
 | --- | --- |
 | `GET /api/partner/events` | `200` com os eventos à venda e as vagas disponíveis |
-| `POST /api/partner/events/{eventId}/purchases` | `202` com `ticketId`, `code` e `status`; espera `buyerEmail` e `cardNumber` |
+| `POST /api/partner/events/{eventId}/purchases` | Recebe `buyerEmail` e `cardNumber`. Responde `202` com `ticketId`, `code` e `status`. |
 | `GET /api/partner/tickets/{ticketId}` | `200` com `ticketId`, `code`, `eventId`, `status` e `checkedIn` |
 
 | Final do cartão de 16 dígitos | Resultado | Atraso padrão |
@@ -56,6 +56,10 @@ curl -H 'X-Api-Key: catraca-partner-local' http://localhost:3000/api/partner/eve
 | Demais finais | Recusado | 2,5 s |
 
 Recarregue a página para consultar o status atualizado.
+
+## Fluxo integrado
+
+Com o Compose ativo, execute `node scripts/fluxo-avaliador.mjs` para verificar as compras dos dois canais, a liberação de vagas, a receita, o check-in, o cancelamento e o isolamento de acesso. O script cria eventos próprios e usa os tempos padrão do simulador. O workflow do GitHub também roda esse fluxo a partir de um clone limpo, executa os gates e verifica o ciclo de subida e desligamento.
 
 ## Mapa dos artefatos
 
@@ -72,6 +76,15 @@ Recarregue a página para consultar o status atualizado.
 | F04 · Vitrine e Meus ingressos | [docs/features/F04](docs/features/F04/) |
 | F05 · API de parceiros | [docs/features/F05](docs/features/F05/) |
 | F06 · Operação do evento | [docs/features/F06](docs/features/F06/) |
+
+## Wave paralela
+
+F04 e F05 partiram do commit `6de6b91` em branches e worktrees separados. Os dois PRs foram integrados à `main`. Os horários dos commits, em São Paulo em 20/12/2026, mostram a sobreposição das implementações.
+
+| Feature | Primeiro commit | Último commit | Histórico no GitHub |
+| --- | --- | --- | --- |
+| F04 · Vitrine | `7959f72` às 15:10:37 | `34d8856` às 15:13:00 | [Commits do PR #4](https://github.com/evandrolima7/mba-ia-desafio-modo-agente-catraca/pull/4/commits) |
+| F05 · API de parceiros | `94594da` às 15:10:17 | `a30b812` às 15:13:02 | [Commits do PR #5](https://github.com/evandrolima7/mba-ia-desafio-modo-agente-catraca/pull/5/commits) |
 
 ## Decisões
 
