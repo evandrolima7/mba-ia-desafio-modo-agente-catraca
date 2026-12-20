@@ -2,16 +2,21 @@ import {
   createEvent, eventListMarkup, listOwnedEvents, managementMarkup, newEventMarkup,
   ownedEvent, publishEvent, updateEvent,
 } from '../events.mjs';
+import { cancelEvent, checkIn, operationsMarkup } from '../operations.mjs';
 
 const collection = '/organizador/eventos';
-const eventPattern = /^\/organizador\/eventos\/([^/]+)(\/publicar)?$/;
+const eventPattern = /^\/organizador\/eventos\/([^/]+)(?:\/(publicar|cancelar|check-in))?$/;
+const eventActions = { publicar: publishEvent, cancelar: cancelEvent, 'check-in': checkIn };
 
 function missing(ctx) {
   return ctx.html(404, 'Evento não encontrado', '<h1>Evento não encontrado</h1>');
 }
 
-function management(ctx, event, status = 200, options) {
-  return ctx.html(status, event.name, managementMarkup(event, options));
+function management(ctx, event, status = 200, options = {}) {
+  return ctx.html(status, event.name, managementMarkup(event, {
+    ...options,
+    operationsMarkup: operationsMarkup(ctx.db, event, options.feedback),
+  }));
 }
 
 export async function handle(ctx) {
@@ -35,15 +40,16 @@ export async function handle(ctx) {
     return ctx.html(result.status, 'Criar evento', newEventMarkup(input ?? {}, result.feedback));
   }
 
-  const [, id, publication] = match;
+  const [, id, action] = match;
   if (method === 'GET') {
     const event = ownedEvent(db, user, id);
     return event ? management(ctx, event) : missing(ctx);
   }
 
-  const input = publication ? undefined : await ctx.form();
-  const result = publication ? publishEvent(db, user, id) : updateEvent(db, user, id, input);
+  const input = action === 'publicar' || action === 'cancelar' ? undefined : await ctx.form();
+  const mutate = action ? eventActions[action] : updateEvent;
+  const result = mutate(db, user, id, input);
   if (result.id) return ctx.redirect(`${collection}/${result.id}`);
   if (!result.event) return missing(ctx);
-  return management(ctx, result.event, result.status, { feedback: result.feedback, input });
+  return management(ctx, result.event, result.status, { feedback: result.feedback, input: action ? undefined : input });
 }
