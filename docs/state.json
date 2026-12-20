@@ -1,0 +1,10 @@
+{
+  "features": {
+    "F01": { "status": "planejada", "latestReport": null },
+    "F02": { "status": "planejada", "latestReport": null },
+    "F03": { "status": "planejada", "latestReport": null },
+    "F04": { "status": "planejada", "latestReport": null },
+    "F05": { "status": "planejada", "latestReport": null },
+    "F06": { "status": "planejada", "latestReport": null }
+  }
+}
