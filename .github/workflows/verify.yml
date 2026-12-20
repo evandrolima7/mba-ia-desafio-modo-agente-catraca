@@ -1,0 +1,59 @@
+name: Gates e ambiente local
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: SHA ou branch a verificar
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Gates
+        run: node scripts/gates.mjs
+      - name: Subida e seed
+        run: |
+          set -euo pipefail
+          docker compose up --build -d --wait
+          curl -fsS http://localhost:3000/health
+          docker compose exec -T app node src/seed.mjs
+          echo "Subida saudável e seed reaplicada"
+      - name: Fluxo do avaliador
+        run: |
+          if test -f scripts/fluxo-avaliador.mjs; then
+            node scripts/fluxo-avaliador.mjs
+          fi
+      - name: Encerramento e segunda subida
+        run: |
+          set -euo pipefail
+          verify_down() {
+            docker compose down
+            test -z "$(docker compose ps --status running -q)"
+            if curl -fsS --max-time 2 http://localhost:3000/health; then exit 1; fi
+            echo "Sem container em execução nem porta aberta após down"
+          }
+          verify_down
+          docker compose up --build -d --wait
+          curl -fsS http://localhost:3000/health
+          login=$(curl -sS -o /dev/null -w '%{http_code}' --data-urlencode 'email=organizador.a@catraca.test' --data-urlencode 'password=CatracaDemo2026!' http://localhost:3000/entrar)
+          test "$login" = 303 -o "$login" = 302
+          echo "Subida saudável e login da seed respondeu HTTP $login"
+          verify_down
+      - name: Limpeza da execução
+        if: always()
+        run: docker compose down
