@@ -1,6 +1,6 @@
 {
   "features": {
-    "F01": { "status": "planejada", "latestReport": null },
+    "F01": { "status": "concluída", "latestReport": "docs/features/F01/evaluations/2026-12-20-01.md" },
     "F02": { "status": "planejada", "latestReport": null },
     "F03": { "status": "planejada", "latestReport": null },
     "F04": { "status": "planejada", "latestReport": null },
