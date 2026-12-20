@@ -1,4 +1,4 @@
-﻿import { escapeHtml } from '../http.mjs';
+import { escapeHtml } from '../http.mjs';
 import { listParticipantTickets, listSellableEvents, purchase } from '../sales.mjs';
 
 const priceFormat = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -20,6 +20,11 @@ const purchaseErrors = {
   sold_out: { status: 409, message: 'Ingressos esgotados' },
 };
 
+function formatPrice(cents) {
+  const digits = String(cents).padStart(3, '0');
+  return priceFormat.format(`${digits.slice(0, -2)}.${digits.slice(-2)}`);
+}
+
 function buyingOption(event, user) {
   if (event.availableSeats === 0) return '<p><strong>Ingressos esgotados</strong></p>';
   if (!user) return '<p><a href="/entrar">Entrar para comprar</a></p>';
@@ -39,7 +44,7 @@ function showMarket(ctx, { status = 200, message = '' } = {}) {
   const list = events.map(event => `<li><article>
     <h2>${escapeHtml(event.name)}</h2>
     <p><time datetime="${escapeHtml(event.startsAt)}">${dateFormat.format(new Date(event.startsAt))}</time></p>
-    <p>Preço: ${priceFormat.format(event.priceCents / 100)} · Vagas disponíveis: ${event.availableSeats}</p>
+    <p>Preço: ${formatPrice(event.priceCents)} · Vagas disponíveis: ${event.availableSeats}</p>
     ${buyingOption(event, ctx.user)}
   </article></li>`).join('');
 
