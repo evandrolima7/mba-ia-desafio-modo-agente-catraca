@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { currentUser } from './accounts.mjs';
 import { openDatabase } from './db.mjs';
 import { makeContext } from './http.mjs';
+import { startPaymentWorker } from './payments.mjs';
 import { seed } from './seed.mjs';
 
 const routesDir = new URL('./routes/', import.meta.url);
@@ -50,12 +51,14 @@ export function createApp({ dbPath, startJobs = true } = {}) {
     }
   });
 
+  const stopPaymentWorker = startJobs ? startPaymentWorker(db) : undefined;
   let closing;
   return {
     server,
     db,
     close() {
       closing ??= new Promise((resolve, reject) => {
+        stopPaymentWorker?.();
         server.close(error => {
           db.close();
           if (error && error.code !== 'ERR_SERVER_NOT_RUNNING') reject(error);
