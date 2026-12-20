@@ -1,0 +1,16 @@
+name: catraca
+services:
+  app:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - catraca-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(response => { if (!response.ok) process.exitCode = 1 })"]
+      interval: 1s
+      timeout: 3s
+      retries: 20
+volumes:
+  catraca-data:
