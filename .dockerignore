@@ -1,0 +1,7 @@
+.git
+.catraca
+.env
+docs
+test
+scripts
+node_modules
