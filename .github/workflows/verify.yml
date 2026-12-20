@@ -24,8 +24,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Gates
-        run: node scripts/gates.mjs
       - name: Subida e seed
         run: |
           set -euo pipefail
@@ -38,6 +36,8 @@ jobs:
           if test -f scripts/fluxo-avaliador.mjs; then
             node scripts/fluxo-avaliador.mjs
           fi
+      - name: Gates
+        run: node scripts/gates.mjs
       - name: Encerramento e segunda subida
         run: |
           set -euo pipefail
